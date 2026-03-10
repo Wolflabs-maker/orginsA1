@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS // Premium Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --w-green: #1DB954;
+            --w-green-hover: #1ed760;
+            --w-black: #050505;
+            --w-panel: #121212;
+            --w-card: rgba(24, 24, 24, 0.6);
+            --w-border: rgba(255, 255, 255, 0.08);
+            --w-text: #FFFFFF;
+            --w-muted: #b3b3b3;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--w-black);
+            color: var(--w-text);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* AMBIENT BACKGROUND GLOWS */
+        .ambient-glow-1 {
+            position: absolute; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(29, 185, 84, 0.08) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+        }
+        .ambient-glow-2 {
+            position: absolute; bottom: -20%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(29, 185, 84, 0.05) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0;
+        }
+
+        /* TECH GRID OVERLAY */
+        .grid-overlay {
+            position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .tech-font { font-family: 'JetBrains Mono', monospace; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,0.2); }
+
+        /* PREMIUM MINI CAPSULES */
+        .mini-capsule {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--w-border);
+            border-radius: 500px;
+            padding: 10px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--w-muted);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .mini-capsule:hover {
+            border-color: rgba(29, 185, 84, 0.4);
+            color: #fff;
+            background: rgba(29, 185, 84, 0.1);
+            transform: translateY(-3px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 15px rgba(29, 185, 84, 0.15);
+        }
+        .mini-capsule i {
+            color: var(--w-green);
+            font-size: 0.9rem;
+            filter: drop-shadow(0 0 5px rgba(29, 185, 84, 0.5));
+        }
+
+        /* Pulse para módulos de Speaking */
+        .speak-pulse { position: relative; display: flex; align-items: center; justify-content: center; }
+        .speak-pulse::before {
+            content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            border: 2px solid var(--w-green); animation: pulse-ring 2s infinite; opacity: 0;
+        }
+        @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+
+        /* PREMIUM FOCUS CARD */
+        .focus-card {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.7) 0%, rgba(10, 10, 10, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 20px 40px rgba(0,0,0,0.6);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .focus-card:hover {
+            transform: translateY(-5px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 25px 50px rgba(0,0,0,0.8), 0 0 40px rgba(29, 185, 84, 0.1);
+        }
+        .focus-card::before {
+            content: ''; position: absolute; top: -50%; right: -20%; width: 60%; height: 200%;
+            background: radial-gradient(circle, rgba(29, 185, 84, 0.15) 0%, transparent 60%); pointer-events: none; z-index: 0;
+        }
+        
+        /* Glowing Icon Container */
+        .icon-glow-ring {
+            position: relative; width: 130px; height: 130px; border-radius: 50%;
+            background: #050505; display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: var(--w-green); flex-shrink: 0; z-index: 1;
+        }
+        .icon-glow-ring::before {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--w-green), transparent);
+            z-index: -1; animation: spin 4s linear infinite;
+        }
+        .icon-glow-ring::after {
+            content: ''; position: absolute; inset: 2px; border-radius: 50%;
+            background: #050505; z-index: -1;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* LAB OVERLAY GLASSMORPHISM */
+        .lab-overlay {
+            position: fixed; inset: 0; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px); z-index: 100; display: flex; flex-direction: column; align-items: center;
+            opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); transform: scale(1.05);
+        }
+        .lab-overlay.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+        .lab-container { width: 100%; max-width: 900px; height: 100%; display: flex; flex-direction: column; padding: 40px 20px; }
+
+        /* Progress Bar inside Lab */
+        .progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-bottom: 30px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.5); }
+        .progress-fill { height: 100%; background: var(--w-green); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 15px var(--w-green); }
+
+        /* Exercise Components */
+        .option-btn {
+            background: rgba(255,255,255,0.03); border: 1px solid var(--w-border); color: var(--w-text);
+            padding: 20px 28px; border-radius: 12px; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 15px; width: 100%; text-align: left;
+            backdrop-filter: blur(10px);
+        }
+        .option-btn::before { content: ''; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); flex-shrink: 0; transition: all 0.2s; }
+        .option-btn:hover:not(.selected) { background: rgba(255,255,255,0.08); transform: translateX(5px); border-color: rgba(255,255,255,0.2); }
+        .option-btn.selected { background: rgba(29, 185, 84, 0.1); border-color: var(--w-green); color: var(--w-text); box-shadow: 0 5px 15px rgba(29, 185, 84, 0.1); }
+        .option-btn.selected::before { background: var(--w-green); border-color: var(--w-green); box-shadow: 0 0 10px var(--w-green); }
+
+        .word-node {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--w-border); color: var(--w-text);
+            padding: 14px 26px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 1.1rem;
+            transition: all 0.2s; display: inline-block; margin: 6px; backdrop-filter: blur(5px);
+        }
+        .word-node:hover { background: rgba(29, 185, 84, 0.1); border-color: var(--w-green); color: var(--w-text); transform: translateY(-2px); box-shadow: 0 5px 10px rgba(29, 185, 84, 0.2); }
+        .word-node.in-zone { background: var(--w-green); color: #000; border-color: var(--w-green); box-shadow: 0 0 15px rgba(29, 185, 84, 0.4); }
+
+        .action-btn {
+            background: var(--w-green); color: #000; border: none; padding: 18px 45px; border-radius: 500px;
+            font-weight: 800; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 2px;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(29, 185, 84, 0.3);
+        }
+        .action-btn:hover { transform: scale(1.05); background: var(--w-green-hover); box-shadow: 0 10px 25px rgba(29, 185, 84, 0.5); }
+        .action-btn:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .fade-in-stagger > * { opacity: 0; animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .fade-in-stagger > *:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in-stagger > *:nth-child(2) { animation-delay: 0.2s; }
+        .fade-in-stagger > *:nth-child(3) { animation-delay: 0.3s; }
+        
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); } }
+
+        /* Feedback Modal Inside Overlay */
+        .feedback-overlay {
+            position: absolute; inset: 0; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(15px); z-index: 150;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .feedback-overlay.active { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body>
+
+    <!-- AMBIENT BACKGROUNDS -->
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- SIDEBAR (Mini) -->
+    <aside class="w-20 bg-[#0a0a0c]/80 backdrop-blur-xl border-r border-white/5 flex flex-col items-center py-6 flex-shrink-0 z-20">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1DB954] to-[#0a401c] flex items-center justify-center text-black text-xl mb-12 shadow-[0_0_20px_rgba(29,185,84,0.4)] transition-transform hover:scale-110 cursor-pointer">
+            <i class="fa-solid fa-bolt"></i>
+        </div>
+        <nav class="flex flex-col gap-8 text-gray-500">
+            <a href="#" class="hover:text-white hover:scale-110 transition-all text-xl"><i class="fa-solid fa-house"></i></a>
+            <a href="#" class="hover:text-white hover:scale-110 transition-all text-xl"><i class="fa-solid fa-compass"></i></a>
+            <a href="#" class="text-[#1DB954] drop-shadow-[0_0_8px_rgba(29,185,84,0.6)] scale-110 transition-all text-xl"><i class="fa-solid fa-capsules"></i></a>
+            <a href="#" class="hover:text-white hover:scale-110 transition-all text-xl"><i class="fa-solid fa-chart-simple"></i></a>
+        </nav>
+        <div class="mt-auto">
+            <div class="w-10 h-10 rounded-full border-2 border-white/10 overflow-hidden cursor-pointer hover:border-[#1DB954] transition-colors">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=WolfPremium&backgroundColor=1DB954" alt="Avatar">
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="flex-1 overflow-y-auto relative z-10">
+        <!-- Premium Sticky Header -->
+        <header class="px-10 py-8 flex justify-between items-center sticky top-0 bg-[#050505]/70 backdrop-blur-2xl z-10 border-b border-white/5">
+            <div>
+                <h1 class="text-3xl font-black uppercase tracking-tighter">System <span class="text-[#1DB954] drop-shadow-[0_0_10px_rgba(29,185,84,0.3)]">Labs</span></h1>
+                <p class="text-[0.65rem] tech-font text-gray-400 uppercase tracking-[0.2em] mt-1">A1 Level • Secure Access Terminal</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="tech-font text-[0.65rem] text-[#1DB954] border border-[#1DB954]/30 bg-[#1DB954]/10 px-4 py-2 rounded-full uppercase tracking-widest flex items-center gap-2 backdrop-blur-sm shadow-[0_0_15px_rgba(29,185,84,0.15)]">
+                    <span class="w-2 h-2 bg-[#1DB954] rounded-full animate-pulse shadow-[0_0_8px_rgba(29,185,84,1)]"></span> ONLINE
+                </div>
+            </div>
+        </header>
+
+        <div class="px-10 py-8 max-w-6xl mx-auto fade-in-stagger">
+            
+            <!-- DISCREET QUICK ACCESS MODULES -->
+            <div class="mb-12">
+                <h3 class="text-[0.65rem] tech-font text-gray-500 uppercase tracking-widest mb-4 pl-1">Quick Modules</h3>
+                <div class="flex flex-wrap gap-3">
+                    <button class="mini-capsule" onclick="openLab('review-to-be', 'Review: Verb To Be')">
+                        <i class="fa-solid fa-rotate-left"></i> Review To Be
+                    </button>
+                    <button class="mini-capsule" onclick="openLab('possessives', 'His vs. Her')">
+                        <i class="fa-solid fa-user-tag"></i> His vs. Her
+                    </button>
+                    <button class="mini-capsule" onclick="openLab('greetings', 'Greetings')">
+                        <i class="fa-solid fa-handshake"></i> Greetings
+                    </button>
+                    <button class="mini-capsule border-[#1DB954]/30" onclick="openLab('origins', 'Speaking: Origins')">
+                        <div class="speak-pulse"><i class="fa-solid fa-comment-dots"></i></div> Origins
+                    </button>
+                    <button class="mini-capsule border-[#1DB954]/30" onclick="openLab('speaking-arena-a1', 'Speaking Arena A1')">
+                        <div class="speak-pulse"><i class="fa-solid fa-microphone-lines"></i></div> Speaking Arena
+                    </button>
+                </div>
+            </div>
+
+            <!-- PREMIUM FOCUS CARD -->
+            <div class="focus-card p-10 md:p-12 flex flex-col md:flex-row items-center gap-10">
+                <!-- Ícone Animado -->
+                <div class="icon-glow-ring">
+                    <i class="fa-solid fa-earth-americas"></i>
+                </div>
+                
+                <div class="flex-grow z-10">
+                    <div class="text-[0.65rem] tech-font text-[#1DB954] bg-[#1DB954]/10 px-3 py-1.5 rounded-full inline-flex items-center gap-2 uppercase tracking-[0.2em] mb-4 border border-[#1DB954]/20">
+                        <i class="fa-solid fa-star text-[0.5rem]"></i> Recommended Mission
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black mb-3 tracking-tighter">Origins & Home Masterclass</h2>
+                    <p class="text-gray-400 text-sm md:text-base max-w-2xl mb-8 leading-relaxed font-light">
+                        Master how to tell people where you are from and who you live with. Featuring <strong class="text-white font-semibold">To Be + From</strong>, interactive sentence builders, and the immersive <strong class="text-[#1DB954] font-semibold">Speaking Arena</strong>.
+                    </p>
+                    <button onclick="openLab('origins-masterclass', 'Origins & Home Masterclass')" class="bg-gradient-to-r from-[#1DB954] to-[#1ed760] text-black font-extrabold py-4 px-10 rounded-full uppercase tracking-widest text-xs hover:scale-105 transition-all duration-300 shadow-[0_10px_20px_rgba(29,185,84,0.3)] flex items-center gap-3">
+                        Initialize Lab (25 Exercises) <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==========================================
+         PREMIUM LAB OVERLAY (EXERCISE ENGINE)
+         ========================================== -->
+    <div id="lab-overlay" class="lab-overlay">
+        <div class="lab-container">
+            
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-5">
+                <div class="flex items-center gap-5">
+                    <div class="w-12 h-12 bg-black/50 rounded-xl flex items-center justify-center border border-white/10 text-[#1DB954] shadow-[inset_0_0_15px_rgba(29,185,84,0.1)]">
+                        <i class="fa-solid fa-bolt text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black uppercase tracking-tighter text-white" id="lab-header-title">Capsule Name</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="w-1.5 h-1.5 bg-[#1DB954] rounded-full animate-pulse"></span>
+                            <p class="text-[0.65rem] tech-font text-[#b3b3b3] uppercase tracking-widest">Question <span id="q-counter" class="text-white">01</span> of <span id="q-total">05</span></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Botão de Fechar Premium -->
+                <button onclick="closeLab()" class="text-gray-400 hover:text-white hover:bg-white/10 w-12 h-12 rounded-full transition-all flex items-center justify-center text-xl backdrop-blur-md border border-transparent hover:border-white/20">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-track"><div class="progress-fill" id="progress-bar" style="width: 0%"></div></div>
+
+            <!-- Question Area -->
+            <div id="exercise-area" class="flex-grow flex flex-col justify-center w-full py-6 min-h-[350px]">
+                <!-- Content injected via JS -->
+            </div>
+
+            <!-- Action Button -->
+            <div class="mt-8 flex justify-end border-t border-white/10 pt-6">
+                <button id="verify-btn" onclick="checkAnswer()" class="action-btn w-full md:w-auto flex items-center justify-center gap-3" disabled>
+                    Confirm Selection <i class="fa-solid fa-check"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Feedback Overlay -->
+        <div id="feedback-overlay" class="feedback-overlay">
+            <div id="feedback-icon" class="text-7xl mb-6"></div>
+            <h2 id="feedback-title" class="text-4xl font-black uppercase tracking-tighter mb-3 text-center"></h2>
+            <div class="bg-black/60 border border-white/10 p-6 rounded-2xl max-w-md w-full text-center mb-10 backdrop-blur-xl shadow-2xl">
+                <p id="feedback-msg" class="text-base text-gray-300 leading-relaxed font-medium"></p>
+            </div>
+            <button onclick="nextQuestion()" class="action-btn flex items-center gap-3">
+                Continue <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC (Mantida 100% igual) -->
+    <script>
+        const capsuleData = {
+            'review-to-be': [
+                { type: 'fill', q: "Complete the sentence about a woman:", phrase: ["She", "____", "from Oxford."], options: ["is", "am", "are"], a: 0, feedback: "Right! For He/She, we use 'is'." },
+                { type: 'choice', q: "How do you say you are NOT from a place?", options: ["I don't from London.", "I am not from London.", "I not am from London."], a: 1, feedback: "Correct! With the verb To Be, we just add 'not': 'I am not'." },
+                { type: 'fill', q: "Ask a direct question using 'You':", phrase: ["____", "you from Brazil?"], options: ["Is", "Am", "Are"], a: 2, feedback: "Right! For questions, we invert the order: 'Are you...?'" }
+            ],
+            'origins': [
+                { type: 'speaking', q: "State your origin clearly.", starter: "I am from...", hint: "Read the phrase above out loud to practice your pronunciation.", feedback: "Great practice! 'I am from...' is the standard form." },
+                { type: 'choice', q: "How do you ask someone their country/city of origin?", options: ["Where is you from?", "Where are you from?", "Where do you from?"], a: 1, feedback: "Correct! We use 'Are' with 'You': 'Where are you from?'." }
+            ],
+            'greetings': [
+                { type: 'choice', q: "How do you casually ask 'How are you?'", options: ["What is your name?", "How are things?", "Goodbye."], a: 1, feedback: "'How are things?' or 'How's it going?' sound much more natural." },
+                { type: 'build', q: "Build the polite response to an introduction:", words: ["meet", "Nice", "to", "you."], a: ["Nice", "to", "meet", "you."], feedback: "Mastered! 'Nice to meet you' is polite and standard." }
+            ],
+            'speaking-arena-a1': [
+                { type: 'speaking', q: "Introduce yourself and say how you feel.", starter: "Hi, my name is [Name] and I am [Feeling].", hint: "Example: 'Hi, my name is Alex and I am happy/tired.'", feedback: "Great start! Introducing yourself out loud builds confidence." },
+                { type: 'speaking', q: "State your country or city of origin.", starter: "I am from [Place].", hint: "Remember to use the verb To Be. Example: 'I am from Brazil.'", feedback: "Perfect! 'I am from...' is the exact A1 standard." },
+                { type: 'speaking', q: "Describe where you live right now.", starter: "I live in a [House/Flat] in [City].", hint: "Example: 'I live in a flat in Lisbon.'", feedback: "Excellent! You correctly used the preposition 'in'." },
+                { type: 'speaking', q: "Tell us about your companions.", starter: "I live with...", hint: "Example: 'I live with my family' or 'I live alone'.", feedback: "Awesome! 'Live with' indicates who shares your home." },
+                { type: 'speaking', q: "State your age using the verb To Be.", starter: "I am [Number] years old.", hint: "In English, we ARE our age, we don't HAVE our age.", feedback: "Arena Cleared! You've mastered the A1 Speaking Identity basics." }
+            ],
+            'possessives': [
+                { type: 'fill', q: "Referring to a man's name:", phrase: ["He is a boy.", "____", "name is Alex."], options: ["Her", "My", "His"], a: 2, feedback: "Right! 'His' means it belongs to him." },
+                { type: 'fill', q: "Referring to a woman's name:", phrase: ["She is a girl.", "____", "name is Anna."], options: ["His", "Her", "Your"], a: 1, feedback: "Well done! 'Her' means it belongs to her." }
+            ],
+            'origins-masterclass': [
+                { type: 'choice', q: "How do you casually ask 'How are things?'", options: ["What is your name?", "How are things?", "Where are you?", "Goodbye."], a: 1, feedback: "'How are things?' or 'How's it going?' are great casual greetings." },
+                { type: 'fill', q: "Complete the sentence to ask someone's name:", phrase: ["What is", "____", "name?"], options: ["your", "you", "my"], a: 0, feedback: "Perfect! 'Your' is the correct possessive pronoun here." },
+                { type: 'build', q: "Build the polite response to an introduction:", words: ["meet", "Nice", "to", "you."], a: ["Nice", "to", "meet", "you."], feedback: "Memory locked! 'Nice to meet you' is the standard polite response." },
+                { type: 'fill', q: "Choose the correct verb for a male pronoun:", phrase: ["He", "____", "Tim."], options: ["am", "are", "is"], a: 2, feedback: "Excellent! 'He is' is the correct form." },
+                { type: 'choice', q: "Which sentence is grammatically correct?", options: ["She not is happy.", "She is no happy.", "She is not happy.", "She am not happy."], a: 2, feedback: "Exactly. The structure is: Subject + To Be + Not." },
+                { type: 'choice', q: "How do you ask someone their country of origin?", options: ["Where is you from?", "Where are you from?", "Where do you from?", "Who are you from?"], a: 1, feedback: "Correct! We use 'Are' with 'You': 'Where are you from?'." },
+                { type: 'build', q: "State your origin:", words: ["Brazil.", "from", "am", "I"], a: ["I", "am", "from", "Brazil."], feedback: "Perfect syntax! 'I am from [Place]' is the standard way to answer." },
+                { type: 'fill', q: "Complete the sentence about a woman:", phrase: ["She", "____", "from Oxford."], options: ["is", "am", "are"], a: 0, feedback: "Right! For He/She, we use 'is'. She is from Oxford." },
+                { type: 'choice', q: "How do you say you are NOT from a place?", options: ["I don't from London.", "I am not from London.", "I not am from London.", "I doesn't from London."], a: 1, feedback: "Correct! With the verb To Be, we just add 'not': 'I am not'." },
+                { type: 'build', q: "Ask about a male friend's origin:", words: ["is", "from?", "Where", "he"], a: ["Where", "is", "he", "from?"], feedback: "Spot on! We invert the verb for questions: 'Where is he...?'" },
+                { type: 'choice', q: "Complete the sentence: 'I _____ in a flat.'", options: ["lives", "living", "live", "am live"], a: 2, feedback: "Exactly! For 'I', we use the base verb 'live'." },
+                { type: 'build', q: "Build the question to ask about residence:", words: ["live?", "do", "Where", "you"], a: ["Where", "do", "you", "live?"], feedback: "Great job! Notice we use the auxiliary 'do' for this action verb." },
+                { type: 'fill', q: "Select the correct preposition for a type of home:", phrase: ["I live", "____", "a house."], options: ["on", "at", "in"], a: 2, feedback: "Correct! We live 'IN' a house or 'IN' a flat." },
+                { type: 'choice', q: "How do we talk about 'He' (Ele)?", options: ["He live in Paris.", "He lives in Paris.", "He living in Paris.", "He is live in Paris."], a: 1, feedback: "Spot on! We add an 's' for He/She: 'He lives'." },
+                { type: 'fill', q: "Complete the negative sentence using the auxiliary verb:", phrase: ["I", "____", "not live in a flat."], options: ["am", "are", "do"], a: 2, feedback: "Excellent! 'Live' is an action verb, so we use 'do not' (don't)." },
+                { type: 'choice', q: "How do you ask about roommates/family?", options: ["Who are you live with?", "Who do you live with?", "Where do you live with?", "What do you live with?"], a: 1, feedback: "Correct! 'Who' asks about people, and we use 'do' as the auxiliary." },
+                { type: 'build', q: "Build the sentence about your companions:", words: ["live", "family.", "I", "with", "my"], a: ["I", "live", "with", "my", "family."], feedback: "Perfect! 'Live with' indicates your companions." },
+                { type: 'fill', q: "Select the correct preposition for people:", phrase: ["I live", "____", "my flatmates."], options: ["in", "from", "with"], a: 2, feedback: "Right! We use 'with' (com) when talking about people." },
+                { type: 'choice', q: "Which question word asks about LOCATION?", options: ["Who", "What", "Where", "When"], a: 2, feedback: "'Where' is always used to ask about places/locations." },
+                { type: 'build', q: "Connect Origin and Residence:", words: ["London.", "live", "I", "in", "but", "Brazil", "from", "I'm"], a: ["I'm", "from", "Brazil", "but", "I", "live", "in", "London."], feedback: "Masterpiece! You combined Origin and Residence perfectly." },
+                { type: 'speaking', q: "Introduce yourself to the system.", starter: "Hi, my name is...", hint: "Say your name clearly out loud.", feedback: "Great! Pronouncing it out loud helps lock it in memory." },
+                { type: 'speaking', q: "State your origin out loud.", starter: "I am from [Country/City].", hint: "Example: 'I am from Brazil.'", feedback: "Awesome pronunciation! 'I am from...' is perfectly clear." },
+                { type: 'speaking', q: "Describe your residence.", starter: "I live in a [House/Flat].", hint: "Example: 'I live in a flat in São Paulo.'", feedback: "Excellent! You correctly used the preposition 'in'." },
+                { type: 'speaking', q: "Tell us about your companions.", starter: "I live with...", hint: "Example: 'I live with my family' or 'I live alone'.", feedback: "Perfect! 'Live with' is exactly how native speakers say it." },
+                { type: 'speaking', q: "Final Challenge: Ask a question.", starter: "Where are you from?", hint: "Focus on the correct intonation for a question.", feedback: "Masterclass Complete! You have mastered the A1 Identity module." }
+            ]
+        };
+
+        let currentActiveCapsuleId = null;
+        let currentExercises = [];
+        let currentQ = 0;
+        let selectedOption = null;
+        let buildSelection = [];
+
+        function openLab(capsuleId, title) {
+            if(!capsuleData[capsuleId]) return;
+
+            currentActiveCapsuleId = capsuleId;
+            currentExercises = capsuleData[capsuleId];
+            currentQ = 0;
+            
+            document.getElementById('lab-header-title').innerText = title;
+            document.getElementById('q-total').innerText = String(currentExercises.length).padStart(2, '0');
+            
+            document.getElementById('lab-overlay').classList.add('active');
+            renderQuestion();
+        }
+
+        function closeLab() {
+            document.getElementById('lab-overlay').classList.remove('active');
+            document.getElementById('feedback-overlay').classList.remove('active');
+        }
+
+        function renderQuestion() {
+            const ex = currentExercises[currentQ];
+            const verifyBtn = document.getElementById('verify-btn');
+            const exerciseArea = document.getElementById('exercise-area');
+            const progressBar = document.getElementById('progress-bar');
+            
+            verifyBtn.disabled = true;
+            verifyBtn.parentElement.classList.remove('hide');
+            verifyBtn.innerHTML = 'Confirm Selection <i class="fa-solid fa-check"></i>';
+            selectedOption = null;
+            buildSelection = [];
+
+            document.getElementById('q-counter').innerText = String(currentQ + 1).padStart(2, '0');
+            progressBar.style.width = `${((currentQ) / currentExercises.length) * 100}%`;
+
+            let html = '<div class="fade-in-stagger w-full">';
+
+            if (ex.type === 'choice') {
+                html += `<h2 class="text-2xl md:text-3xl font-bold mb-10 text-white leading-tight text-center">${ex.q}</h2>`;
+                html += `<div class="flex flex-col gap-4 w-full max-w-2xl mx-auto">`;
+                ex.options.forEach((opt, i) => {
+                    html += `<button onclick="selectChoice(${i}, this)" class="option-btn">${opt}</button>`;
+                });
+                html += `</div>`;
+            }
+            else if (ex.type === 'fill') {
+                html += `<h2 class="text-lg font-bold mb-8 text-gray-400 uppercase tracking-wider text-center">${ex.q}</h2>`;
+                let phraseHtml = `<div class="text-3xl md:text-5xl font-black text-center mb-12 flex flex-wrap justify-center items-center gap-4">`;
+                ex.phrase.forEach(part => {
+                    if(part === "____") {
+                        phraseHtml += `<span id="blank-target" class="inline-block min-w-[100px] h-[60px] border-b-4 border-[#1DB954] text-[#1DB954] mx-2 transition-all shadow-[0_10px_20px_-10px_rgba(29,185,84,0.5)] bg-[#1DB954]/5 rounded-t-lg"></span>`;
+                    } else { phraseHtml += `<span class="text-white">${part}</span>`; }
+                });
+                phraseHtml += `</div>`;
+                html += phraseHtml;
+                
+                html += `<div class="flex justify-center flex-wrap gap-5 w-full">`;
+                ex.options.forEach((opt, i) => {
+                    html += `<button onclick="selectFill(this, ${i})" data-word="${opt.replace(/"/g, '&quot;')}" class="bg-white/5 border border-white/10 hover:border-[#1DB954] hover:text-[#1DB954] text-white font-bold text-xl py-4 px-10 rounded-xl transition-all shadow-lg hover:shadow-[0_0_15px_rgba(29,185,84,0.2)]">${opt}</button>`;
+                });
+                html += `</div>`;
+            }
+            else if (ex.type === 'build') {
+                html += `<h2 class="text-2xl md:text-3xl font-bold mb-10 text-center text-white">${ex.q}</h2>`;
+                html += `<div id="build-zone" class="w-full max-w-4xl mx-auto min-h-[90px] bg-black/40 border-2 border-dashed border-white/20 rounded-2xl p-5 flex flex-wrap justify-center items-center gap-3 mb-10 transition-colors shadow-inner"></div>`;
+                html += `<div id="word-bank" class="flex flex-wrap justify-center gap-3 w-full max-w-4xl mx-auto">`;
+                let shuffledWords = [...ex.words].sort(() => Math.random() - 0.5);
+                shuffledWords.forEach((word, i) => {
+                    html += `<div onclick="toggleWord(this)" class="word-node shadow-md" data-word="${word.replace(/"/g, '&quot;')}">${word}</div>`;
+                });
+                html += `</div>`;
+                html += `<div class="text-center mt-10"><button onclick="renderQuestion()" class="text-sm text-gray-500 hover:text-white underline tech-font transition-colors"><i class="fa-solid fa-rotate-right mr-2"></i> Reset construction</button></div>`;
+            }
+            else if (ex.type === 'speaking') {
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = 'I Spoke Out Loud <i class="fa-solid fa-microphone-lines"></i>';
+
+                html += `<div class="text-center w-full max-w-3xl mx-auto">
+                            <h2 class="text-[0.7rem] tech-font text-[#1DB954] uppercase tracking-[0.4em] mb-6 flex items-center justify-center gap-3">
+                                <span class="w-2 h-2 bg-[#1DB954] rounded-full animate-pulse"></span> Speaking Arena Active
+                            </h2>
+                            <h3 class="text-3xl md:text-4xl font-black mb-10 text-white leading-tight">${ex.q}</h3>
+
+                            <div class="bg-gradient-to-br from-[#181818] to-[#0a0a0c] border border-[#1DB954]/40 p-10 rounded-3xl shadow-[0_20px_50px_rgba(29,185,84,0.15)] relative overflow-hidden mb-8 group">
+                                <div class="absolute top-0 left-0 w-2 h-full bg-[#1DB954] group-hover:w-3 transition-all"></div>
+                                <div class="absolute -right-10 -top-10 text-9xl opacity-5"><i class="fa-solid fa-comment-dots"></i></div>
+                                <p class="text-[0.65rem] text-gray-400 mb-5 tech-font uppercase tracking-[0.2em]">Read Aloud Target:</p>
+                                <p class="text-4xl md:text-5xl font-black text-white italic drop-shadow-lg">" ${ex.starter} "</p>
+                            </div>
+                            
+                            <p class="text-base text-gray-400 italic bg-white/5 inline-block px-6 py-2 rounded-full backdrop-blur-sm border border-white/5"><i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> ${ex.hint}</p>
+                         </div>`;
+            }
+
+            html += '</div>'; // End fade-in-stagger
+            exerciseArea.innerHTML = html;
+        }
+
+        function selectChoice(index, btn) {
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedOption = index;
+            document.getElementById('verify-btn').disabled = false;
+        }
+
+        function selectFill(btn, index) {
+            const word = btn.getAttribute('data-word');
+            const buttons = btn.parentElement.querySelectorAll('button');
+            buttons.forEach(b => { b.classList.remove('bg-[#1DB954]', 'text-black', 'border-[#1DB954]'); b.classList.add('bg-white/5', 'text-white', 'border-white/10'); });
+            
+            btn.classList.remove('bg-white/5', 'text-white', 'border-white/10'); btn.classList.add('bg-[#1DB954]', 'text-black', 'border-[#1DB954]');
+            selectedOption = index;
+            const target = document.getElementById('blank-target');
+            target.innerText = word;
+            target.classList.add('bg-[#1DB954]/20', 'border-b-[#1DB954]');
+            document.getElementById('verify-btn').disabled = false;
+        }
+
+        function toggleWord(el) {
+            const word = el.getAttribute('data-word');
+            const buildZone = document.getElementById('build-zone');
+            const verifyBtn = document.getElementById('verify-btn');
+            const ex = currentExercises[currentQ];
+            
+            if (el.parentElement.id === 'word-bank') {
+                buildZone.appendChild(el);
+                buildSelection.push(word);
+                el.classList.add('in-zone');
+            } else {
+                document.getElementById('word-bank').appendChild(el);
+                buildSelection = buildSelection.filter(w => w !== word);
+                el.classList.remove('in-zone');
+            }
+
+            if (buildSelection.length === ex.words.length) {
+                verifyBtn.disabled = false;
+                buildZone.classList.add('border-[#1DB954]', 'bg-[#1DB954]/5');
+                buildZone.classList.remove('border-white/20', 'bg-black/40');
+            } else {
+                verifyBtn.disabled = true;
+                buildZone.classList.remove('border-[#1DB954]', 'bg-[#1DB954]/5');
+                buildZone.classList.add('border-white/20', 'bg-black/40');
+            }
+        }
+
+        function checkAnswer() {
+            const ex = currentExercises[currentQ];
+            let isCorrect = false;
+
+            if (ex.type === 'choice' || ex.type === 'fill') isCorrect = (selectedOption === ex.a);
+            else if (ex.type === 'build') isCorrect = JSON.stringify(buildSelection) === JSON.stringify(ex.a);
+            else if (ex.type === 'speaking') isCorrect = true; 
+
+            if (isCorrect) showFeedback(true, ex.feedback);
+            else showFeedback(false, "Syntax Error. Please try again or check the grammar rule.");
+        }
+
+        function showFeedback(isSuccess, msg) {
+            const overlay = document.getElementById('feedback-overlay');
+            const exerciseArea = document.getElementById('exercise-area');
+            
+            if(isSuccess) {
+                document.getElementById('feedback-icon').innerHTML = '<div class="w-24 h-24 bg-[#1DB954] rounded-full flex items-center justify-center text-black shadow-[0_0_40px_rgba(29,185,84,0.6)] animate-[pulse_2s_infinite] mx-auto"><i class="fa-solid fa-check text-5xl"></i></div>';
+                document.getElementById('feedback-title').innerText = "Correct";
+                document.getElementById('feedback-title').className = "text-4xl font-black uppercase tracking-tighter mb-4 text-center text-[#1DB954] drop-shadow-lg";
+                document.getElementById('feedback-msg').innerText = msg;
+                overlay.classList.add('active');
+            } else {
+                exerciseArea.classList.add('shake');
+                setTimeout(() => exerciseArea.classList.remove('shake'), 500);
+            }
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-overlay').classList.remove('active');
+            currentQ++;
+            
+            if (currentQ < currentExercises.length) renderQuestion();
+            else showFinalScreen();
+        }
+
+        function showFinalScreen() {
+            document.getElementById('progress-bar').style.width = "100%";
+            document.getElementById('verify-btn').parentElement.classList.add('hide');
+
+            document.getElementById('exercise-area').innerHTML = `
+                <div class="text-center fade-in-stagger flex flex-col items-center py-12">
+                    <div class="w-32 h-32 bg-gradient-to-br from-[#1DB954] to-[#0a401c] rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(29,185,84,0.4)] border-4 border-white/10">
+                        <i class="fa-solid fa-bolt text-5xl text-black"></i>
+                    </div>
+                    <h1 class="text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tighter">MODULE <span class="text-[#1DB954] drop-shadow-[0_0_15px_rgba(29,185,84,0.5)]">CLEARED</span></h1>
+                    <p class="text-gray-300 max-w-lg text-base leading-relaxed mb-10 font-medium">
+                        Outstanding performance! You successfully completed the interactive module and acquired the targeted linguistic nodes.
+                    </p>
+                    <button onclick="closeLab()" class="bg-white text-black font-extrabold py-4 px-12 rounded-full uppercase tracking-widest text-sm hover:scale-105 transition-all shadow-xl flex items-center gap-3">
+                        Return to Dashboard <i class="fa-solid fa-house"></i>
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
